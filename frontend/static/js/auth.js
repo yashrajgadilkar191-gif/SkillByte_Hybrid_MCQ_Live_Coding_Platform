@@ -29,6 +29,18 @@ const Auth = {
         return localStorage.getItem(this.IS_GUEST_KEY) === 'true';
     },
 
+    getCSRFToken() {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        if (meta && meta.getAttribute('content')) return meta.getAttribute('content');
+        const input = document.querySelector('input[name="csrfmiddlewaretoken"]');
+        if (input && input.value) return input.value;
+        const cookieValue = document.cookie
+            .split('; ')
+            .find(row => row.startsWith('csrftoken='))
+            ?.split('=')[1];
+        return cookieValue || '';
+    },
+
     isLoggedIn() {
         return !!this.getAccessToken();
     },
@@ -98,6 +110,11 @@ const Auth = {
 
         if (access) {
             options.headers['Authorization'] = `Bearer ${access}`;
+        }
+
+        const csrfToken = this.getCSRFToken();
+        if (csrfToken && !options.headers['X-CSRFToken']) {
+            options.headers['X-CSRFToken'] = csrfToken;
         }
 
         let response = await fetch(url, options);

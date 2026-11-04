@@ -155,6 +155,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (access) {
                 headers['Authorization'] = `Bearer ${access}`;
             }
+            const csrf = (typeof Auth !== 'undefined' && Auth.getCSRFToken) ? Auth.getCSRFToken() : '';
+            if (csrf) headers['X-CSRFToken'] = csrf;
 
             const res = await fetch('/api/assessments/mcq/start/', {
                 method: 'POST',

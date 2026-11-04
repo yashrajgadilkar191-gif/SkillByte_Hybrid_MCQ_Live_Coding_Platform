@@ -20,6 +20,7 @@
                 <div id="reg-success-alert" class="alert alert-success d-none small py-2 px-3 mb-3" role="alert"></div>
 
                 <form id="register-form" novalidate>
+                    {% csrf_token %}
                     <div class="mb-3">
                         <label for="reg-name" class="form-label small text-secondary">Full Name</label>
                         <input type="text" class="form-control bg-darker text-light border-secondary border-opacity-50" id="reg-name" placeholder="John Doe" required autocomplete="name">
@@ -124,9 +125,18 @@ document.addEventListener('DOMContentLoaded', () => {
         btnText.textContent = "Creating Account...";
 
         try {
+            const csrfToken = (typeof Auth !== 'undefined' && Auth.getCSRFToken)
+                ? Auth.getCSRFToken()
+                : (document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '');
+
+            const headers = { 'Content-Type': 'application/json' };
+            if (csrfToken) {
+                headers['X-CSRFToken'] = csrfToken;
+            }
+
             const res = await fetch('/api/auth/register/', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: headers,
                 body: JSON.stringify({ name, email, password, confirm_password })
             });
 
@@ -139,7 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Auto-login after successful registration
                 const loginRes = await fetch('/api/auth/login/', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: headers,
                     body: JSON.stringify({ email, password })
                 });
 

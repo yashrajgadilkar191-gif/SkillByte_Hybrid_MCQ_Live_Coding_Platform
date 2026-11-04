@@ -215,6 +215,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const headers = { 'Content-Type': 'application/json' };
             const access = Auth.getAccessToken();
             if (access) headers['Authorization'] = `Bearer ${access}`;
+            const csrf = (typeof Auth !== 'undefined' && Auth.getCSRFToken) ? Auth.getCSRFToken() : '';
+            if (csrf) headers['X-CSRFToken'] = csrf;
 
             const res = await fetch('/api/assessments/coding/start/', {
                 method: 'POST',

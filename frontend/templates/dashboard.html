@@ -231,6 +231,10 @@ function getDashboardAuthHeaders() {
     const headers = { 'Content-Type': 'application/json' };
     const access = Auth.getAccessToken();
     if (access) headers['Authorization'] = `Bearer ${access}`;
+    if (typeof Auth !== 'undefined' && Auth.getCSRFToken) {
+        const csrf = Auth.getCSRFToken();
+        if (csrf) headers['X-CSRFToken'] = csrf;
+    }
     const guestSession = localStorage.getItem('skillbyte_guest_session_id');
     if (guestSession) headers['X-Session-ID'] = guestSession;
     return headers;

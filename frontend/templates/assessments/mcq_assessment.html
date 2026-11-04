@@ -359,6 +359,8 @@ async function recordAnswerOnServer(questionId, optionId) {
         const headers = { 'Content-Type': 'application/json' };
         const access = Auth.getAccessToken();
         if (access) headers['Authorization'] = `Bearer ${access}`;
+        const csrf = (typeof Auth !== 'undefined' && Auth.getCSRFToken) ? Auth.getCSRFToken() : '';
+        if (csrf) headers['X-CSRFToken'] = csrf;
 
         const guestSession = localStorage.getItem('skillbyte_guest_session_id');
 
@@ -406,6 +408,8 @@ async function executeSubmit() {
         const headers = { 'Content-Type': 'application/json' };
         const access = Auth.getAccessToken();
         if (access) headers['Authorization'] = `Bearer ${access}`;
+        const csrf = (typeof Auth !== 'undefined' && Auth.getCSRFToken) ? Auth.getCSRFToken() : '';
+        if (csrf) headers['X-CSRFToken'] = csrf;
         const guestSession = localStorage.getItem('skillbyte_guest_session_id');
 
         const res = await fetch(`/api/assessments/mcq/${ATTEMPT_ID}/submit/`, {

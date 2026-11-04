@@ -20,6 +20,7 @@
                 <div id="login-success-alert" class="alert alert-success d-none small py-2 px-3 mb-3" role="alert"></div>
 
                 <form id="login-form" novalidate>
+                    {% csrf_token %}
                     <div class="mb-3">
                         <label for="login-email" class="form-label small text-secondary">Email Address</label>
                         <input type="email" class="form-control bg-darker text-light border-secondary border-opacity-50" id="login-email" placeholder="student@example.com" required autocomplete="email">
@@ -109,9 +110,18 @@ document.addEventListener('DOMContentLoaded', () => {
         btnText.textContent = "Authenticating...";
 
         try {
+            const csrfToken = (typeof Auth !== 'undefined' && Auth.getCSRFToken)
+                ? Auth.getCSRFToken()
+                : (document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '');
+
+            const headers = { 'Content-Type': 'application/json' };
+            if (csrfToken) {
+                headers['X-CSRFToken'] = csrfToken;
+            }
+
             const res = await fetch('/api/auth/login/', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: headers,
                 body: JSON.stringify({ email, password })
             });
 

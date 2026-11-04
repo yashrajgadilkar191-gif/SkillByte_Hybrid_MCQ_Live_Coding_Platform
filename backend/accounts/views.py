@@ -23,8 +23,10 @@ class RegisterView(APIView):
     """
     POST /api/auth/register/
     Registers a new student. Enforces STUDENT role.
+    Public token endpoint — does not use SessionAuthentication.
     """
     permission_classes = [AllowAny]
+    authentication_classes = []
     throttle_scope = 'auth_attempt'
 
     def post(self, request):
@@ -42,8 +44,10 @@ class LoginView(APIView):
     """
     POST /api/auth/login/
     Authenticates student/admin with email and password, returning JWT tokens.
+    Public token endpoint — does not use SessionAuthentication.
     """
     permission_classes = [AllowAny]
+    authentication_classes = []
     throttle_scope = 'auth_attempt'
 
     def post(self, request):

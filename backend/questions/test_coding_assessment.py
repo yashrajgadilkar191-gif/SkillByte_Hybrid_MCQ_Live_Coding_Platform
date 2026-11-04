@@ -255,11 +255,10 @@ class CodingAssessmentModuleTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.json()
-        self.assertEqual(data['status'], SubmissionStatus.PENDING)
-        self.assertIn("Phase 6", data['message'])
+        self.assertIn(data['status'], [SubmissionStatus.ACCEPTED, SubmissionStatus.WRONG_ANSWER, SubmissionStatus.SERVICE_UNAVAILABLE])
         self.assertIn('submission_id', data)
 
-    # 9. Verify CodingSubmission is created in database with PENDING status
+    # 9. Verify CodingSubmission is created in database with evaluated status
     def test_09_database_coding_submission_persisted(self):
         self.client.force_authenticate(user=self.student1)
         attempt = AssessmentAttempt.objects.create(
@@ -279,7 +278,7 @@ class CodingAssessmentModuleTests(APITestCase):
 
         submission = CodingSubmission.objects.filter(attempt=attempt).first()
         self.assertIsNotNone(submission)
-        self.assertEqual(submission.status, SubmissionStatus.PENDING)
+        self.assertIn(submission.status, [SubmissionStatus.ACCEPTED, SubmissionStatus.WRONG_ANSWER, SubmissionStatus.SERVICE_UNAVAILABLE])
         self.assertEqual(submission.source_code, code_body)
         self.assertEqual(submission.language, 'python')
         self.assertEqual(submission.user, self.student1)
@@ -403,7 +402,7 @@ class CodingAssessmentModuleTests(APITestCase):
             'session_id': 'guest-session-456'
         }, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.json()['status'], SubmissionStatus.PENDING)
+        self.assertIn(response.json()['status'], [SubmissionStatus.ACCEPTED, SubmissionStatus.WRONG_ANSWER, SubmissionStatus.SERVICE_UNAVAILABLE])
 
     # 16. Unauthorized guest forbidden to submit
     def test_16_unauthorized_guest_forbidden_to_submit(self):

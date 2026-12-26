@@ -167,7 +167,6 @@ All formal academic, architectural, and operational specifications are available
 1. **Python 3.10+** (Python 3.10–3.14 verified)
 2. **PostgreSQL 14+** (Service active on `localhost:5432`)
 3. **Docker Engine & Docker Compose** (Required for Judge0 code execution)
-4. **Git**
 
 ---
 
